@@ -27,7 +27,9 @@
 
   <p id="error" role="alert"></p>
 
-  <p id="remaining" data-testid="remaining-count" aria-live="polite"></p>
+  <div id="controls">
+    <button type="button" id="clear-completed">Clear completed</button>
+  </div>
 
   <ul id="tasks" aria-label="Task list"></ul>
 
@@ -36,7 +38,7 @@
     const input = document.getElementById('title');
     const list = document.getElementById('tasks');
     const error = document.getElementById('error');
-    const remaining = document.getElementById('remaining');
+    const clearCompleted = document.getElementById('clear-completed');
 
     async function load() {
       const res = await fetch('/api/tasks');
@@ -79,6 +81,17 @@
         list.appendChild(li);
       }
     }
+
+    clearCompleted.addEventListener('click', async () => {
+      error.textContent = '';
+      const res = await fetch('/api/tasks/clear-completed', { method: 'POST' });
+      if (!res.ok) {
+        error.textContent = 'Something went wrong';
+        return;
+      }
+      const tasks = await res.json();
+      render(tasks);
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
